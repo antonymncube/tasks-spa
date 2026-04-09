@@ -1,0 +1,198 @@
+<div class="container-lg py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+
+      <!-- Back link -->
+      <a routerLink="/tasks" class="text-decoration-none text-muted small mb-3 d-inline-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left"></i> Back to tasks
+      </a>
+
+      <div class="card border-0 shadow-sm mt-2">
+        <div class="card-header bg-white border-bottom py-3 px-4">
+          <h1 class="h5 mb-0 fw-semibold">{{ title }}</h1>
+        </div>
+
+        <div class="card-body px-4 py-4">
+          <!-- Load error -->
+          <app-api-error [error]="loadError"></app-api-error>
+
+          <!-- Loading skeleton for edit -->
+          <div *ngIf="loadingTask" class="placeholder-glow">
+            <div class="mb-3">
+              <div class="placeholder rounded w-25 mb-2" style="height:.75rem"></div>
+              <div class="placeholder rounded w-100" style="height:2.2rem"></div>
+            </div>
+            <div class="mb-3">
+              <div class="placeholder rounded w-25 mb-2" style="height:.75rem"></div>
+              <div class="placeholder rounded w-100" style="height:5rem"></div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <div class="placeholder rounded w-50 mb-2" style="height:.75rem"></div>
+                <div class="placeholder rounded w-100" style="height:2.2rem"></div>
+              </div>
+              <div class="col-sm-4">
+                <div class="placeholder rounded w-50 mb-2" style="height:.75rem"></div>
+                <div class="placeholder rounded w-100" style="height:2.2rem"></div>
+              </div>
+              <div class="col-sm-4">
+                <div class="placeholder rounded w-50 mb-2" style="height:.75rem"></div>
+                <div class="placeholder rounded w-100" style="height:2.2rem"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form
+            *ngIf="!loadingTask && !loadError"
+            [formGroup]="form"
+            (ngSubmit)="onSubmit()"
+            novalidate
+          >
+            <!-- Save error -->
+            <app-api-error [error]="saveError"></app-api-error>
+
+            <!-- Title -->
+            <div class="mb-3">
+              <label for="title" class="form-label fw-medium">
+                Title <span class="text-danger">*</span>
+              </label>
+              <input
+                id="title"
+                type="text"
+                class="form-control"
+                formControlName="title"
+                [class.is-invalid]="isInvalid('title')"
+                placeholder="Enter task title"
+                maxlength="200"
+              />
+              <div class="invalid-feedback">
+                <ng-container *ngIf="field('title').errors as e">
+                  <span *ngIf="e['required']">Title is required.</span>
+                  <span *ngIf="e['notBlank']">Title cannot be empty or whitespace only.</span>
+                  <span *ngIf="e['maxlength']">Title must be 200 characters or fewer.</span>
+                  <span *ngIf="e['server']">{{ e['server'] }}</span>
+                </ng-container>
+              </div>
+              <div class="form-text text-end">
+                {{ field('title').value?.length || 0 }}/200
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+              <label for="description" class="form-label fw-medium">
+                Description <span class="text-danger">*</span>
+              </label>
+              <textarea
+                id="description"
+                class="form-control"
+                formControlName="description"
+                [class.is-invalid]="isInvalid('description')"
+                rows="4"
+                placeholder="Enter task description…"
+                maxlength="1000"
+              ></textarea>
+              <div class="invalid-feedback">
+                <ng-container *ngIf="field('description').errors as e">
+                  <span *ngIf="e['required']">Description cannot be empty.</span>
+                  <span *ngIf="e['notBlank']">Description cannot be empty or whitespace only.</span>
+                  <span *ngIf="e['maxlength']">Description cannot exceed 1000 characters.</span>
+                  <span *ngIf="e['server']">{{ e['server'] }}</span>
+                </ng-container>
+              </div>
+              <div class="form-text text-end">
+                {{ field('description').value?.length || 0 }}/1000
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- Due Date -->
+              <div class="col-sm-4">
+                <label for="dueDate" class="form-label fw-medium">Due Date</label>
+                <input
+                  id="dueDate"
+                  type="date"
+                  class="form-control"
+                  formControlName="dueDate"
+                  [class.is-invalid]="isInvalid('dueDate')"
+                />
+                <div class="invalid-feedback">
+                  <span *ngIf="field('dueDate').errors?.['pastDate']">
+                    Due date must be a future date.
+                  </span>
+                  <span *ngIf="field('dueDate').errors?.['server']">
+                    {{ field('dueDate').errors?.['server'] }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="col-sm-4">
+                <label for="status" class="form-label fw-medium">
+                  Status <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="status"
+                  class="form-select"
+                  formControlName="status"
+                  [class.is-invalid]="isInvalid('status')"
+                >
+                  <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+                </select>
+                <div class="invalid-feedback">
+                  Status is required.
+                  <span *ngIf="field('status').errors?.['server']">
+                    {{ field('status').errors?.['server'] }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Priority -->
+              <div class="col-sm-4">
+                <label for="priority" class="form-label fw-medium">
+                  Priority <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="priority"
+                  class="form-select"
+                  formControlName="priority"
+                  [class.is-invalid]="isInvalid('priority')"
+                >
+                  <option *ngFor="let p of priorityOptions" [value]="p.value">{{ p.label }}</option>
+                </select>
+                <div class="invalid-feedback">
+                  Priority is required.
+                  <span *ngIf="field('priority').errors?.['server']">
+                    {{ field('priority').errors?.['server'] }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex align-items-center gap-2 justify-content-end border-top pt-3 mt-1">
+              <a routerLink="/tasks" class="btn btn-outline-secondary" [class.disabled]="saving">
+                Cancel
+              </a>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="saving"
+              >
+                <span
+                  *ngIf="saving"
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+                {{ saving ? (isEdit ? 'Saving…' : 'Creating…') : (isEdit ? 'Save Changes' : 'Create Task') }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
