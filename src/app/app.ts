@@ -11,15 +11,6 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
         <a class="navbar-brand fw-semibold" routerLink="/tasks">
           <i class="bi bi-check2-square me-2"></i>Task Manager
         </a>
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/tasks" routerLinkActive="active"
-               [routerLinkActiveOptions]="{exact:true}">Tasks</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/tasks/new">New Task</a>
-          </li>
-        </ul>
       </div>
     </nav>
     <main>
